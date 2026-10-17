@@ -1,6 +1,6 @@
 # hk-ipo-fee-mcp
 
-<!-- mcp-name: io.github.REPLACE_GITHUB_USER/hk-ipo-fee-mcp -->
+<!-- mcp-name: io.github.tiezhengzhang/hk-ipo-fee-mcp -->
 
 [![PyPI](https://img.shields.io/pypi/v/hk-ipo-fee-mcp)](https://pypi.org/project/hk-ipo-fee-mcp/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -118,7 +118,7 @@ Any client that speaks MCP over stdio works. Set the command to `uvx` and the ar
 ## Development
 
 ```bash
-git clone https://github.com/REPLACE_GITHUB_USER/hk-ipo-fee-mcp && cd hk-ipo-fee-mcp
+git clone https://github.com/tiezhengzhang/hk-ipo-fee-mcp && cd hk-ipo-fee-mcp
 python -m venv .venv && . .venv/bin/activate && pip install -e . pytest
 python -m pytest -q                 # fee anchors + MCP stdio end-to-end
 ```
