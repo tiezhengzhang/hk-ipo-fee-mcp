@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hk-ipo-fee-mcp"
+version = "0.1.0"
+description = "MCP server for exact Hong Kong IPO costs: entry fee, margin interest, break-even, scenarios, selling costs + open (CC0) HK listing lookups"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Tiezheng Zhang", email = "ztz1024666@gmail.com" }]
+maintainers = [{ name = "Tiezheng Zhang", email = "ztz1024666@gmail.com" }]
+dependencies = ["mcp>=1.2", "requests>=2.31"]
+keywords = ["mcp", "model-context-protocol", "mcp-server", "hong-kong", "ipo", "calculator", "finance", "claude", "cursor"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Natural Language :: English",
+  "Natural Language :: Chinese (Simplified)",
+]
+
+[project.urls]
+Homepage = "https://hk-ipo-calc.pages.dev/"
+Source = "https://github.com/REPLACE_GITHUB_USER/hk-ipo-fee-mcp"
+Issues = "https://github.com/REPLACE_GITHUB_USER/hk-ipo-fee-mcp/issues"
+Changelog = "https://github.com/REPLACE_GITHUB_USER/hk-ipo-fee-mcp/blob/main/CHANGELOG.md"
+
+[project.scripts]
+hk-ipo-fee-mcp = "hk_ipo_fee_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,50 @@
+# Release = push a tag vX.Y.Z (must equal version in pyproject.toml and server.json).
+# 1) build + check  2) PyPI via Trusted Publishing (OIDC, no token)  3) official MCP Registry via GitHub OIDC.
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Version check (tag == pyproject == server.json)
+        run: |
+          T="${GITHUB_REF_NAME#v}"
+          P=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          S=$(python -c "import json;d=json.load(open('server.json'));print(d['version'], d['packages'][0]['version'])")
+          echo "tag=$T pyproject=$P server.json=$S"; [ "$P" = "$T" ] && [ "$S" = "$T $T" ]
+          ! grep -rn REPLACE_GITHUB_USER README.md pyproject.toml server.json glama.json
+      - run: python -m pip install -U pip build twine pytest && pip install -e .
+      - run: pytest -q
+      - run: python -m build && twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/ }
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: pypi, url: "https://pypi.org/p/hk-ipo-fee-mcp" }
+    permissions: { id-token: write }      # Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { name: dist, path: dist/ }
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  mcp-registry:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions: { id-token: write, contents: read }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Wait until PyPI serves this version (registry validates the package + mcp-name)
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do curl -sf "https://pypi.org/pypi/hk-ipo-fee-mcp/$V/json" >/dev/null && exit 0; sleep 10; done; exit 1
+      - name: Install mcp-publisher
+        run: curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
